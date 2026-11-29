@@ -1,6 +1,6 @@
 from users.models import User
 from membership.models import Membership
-from institutes.models import Institute
+from institutes.institute_model import Institute
 
 async def test_create_user(db_session):
     user = User(
