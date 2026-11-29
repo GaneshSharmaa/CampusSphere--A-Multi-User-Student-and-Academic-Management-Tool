@@ -14,7 +14,7 @@ from faculties.models import Faculty
 from roles.models import Role
 from students.models import Student
 from users.models import User
-from institutes.models import Institute
+from institutes.institute_model import Institute
 from membership.models import Membership
 from programs.models import Program, ProgramSubject
 from subjects.models import Subject
