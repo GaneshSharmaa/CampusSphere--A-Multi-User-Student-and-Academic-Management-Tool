@@ -1,7 +1,7 @@
+# Importing the required modules from the libraries
 from typing import Annotated
-from fastapi import HTTPException, status, Depends, Header
-from sqlalchemy.ext.asyncio import AsyncSession
-from auth.dependencies import get_current_user, get_current_user_institute_membership
+from fastapi import HTTPException, status, Depends
+from auth.dependencies import get_current_user_institute_membership
 from membership.models import Membership
 
 
@@ -26,4 +26,3 @@ require_admin = require_role("Admin")
 require_principal = require_role("Principal")
 # Teacher access
 require_teacher = require_role("Teacher")
-
