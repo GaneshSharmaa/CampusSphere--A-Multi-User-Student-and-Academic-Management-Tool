@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from students.models import Student
     from institutes.institute_model import Institute
-    from membership.models import Membership
+    from institutes.users_institutes_model import Membership
     from faculties.models import Faculty
 
 

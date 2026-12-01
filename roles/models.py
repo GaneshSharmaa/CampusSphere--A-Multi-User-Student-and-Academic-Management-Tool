@@ -8,8 +8,8 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from faculties.models import Faculty
-    from institutes.models import Institute
-    from membership.models import Membership
+    from institutes.institute_model import Institute
+    from institutes.users_institutes_model import Membership
 
 class Role(Base):
     __tablename__ = "roles"

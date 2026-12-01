@@ -7,7 +7,7 @@ from typing import Annotated
 from database.dependencies import get_db
 
 # Importing the database models
-from membership.models import Membership
+from institutes.users_institutes_model import Membership
 # Importing the schemas
 from departments.schemas import CreateDepartment, ResponseDepartment, UpdateDepartment, DeptQueryParam
 from departments.service import search_departments, create_new_department, update_department, delete_department

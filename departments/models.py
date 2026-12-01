@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from students.models import Student
     from faculties.models import Faculty
-    from institutes.models import Institute
+    from institutes.institute_model import Institute
     from programs.models import Program
 
 class Department(Base):

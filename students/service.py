@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 # Importing the database models
 from users.models import User
 from students.models import Student
-from membership.models import Membership
+from institutes.users_institutes_model import Membership
 from departments.models import Department
 from programs.models import Program
 

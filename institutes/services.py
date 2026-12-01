@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # Importing the database model
-from institutes.models import Institute
+from institutes.institute_model import Institute
 
 # Importing the database dependencies
 from database.dependencies import get_db

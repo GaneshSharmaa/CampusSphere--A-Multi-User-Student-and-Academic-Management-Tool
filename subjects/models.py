@@ -8,7 +8,7 @@ from datetime import datetime, date
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from institutes.models import Institute
+    from institutes.institute_model import Institute
     from programs.models import ProgramSubject
     from marks.models import Mark
     from attendance.models import Attendance

@@ -14,7 +14,7 @@ from students.schemas import StudentCreate, StudentResponse, StudentQueryParams,
 
 # Importing authentication and authorization modules
 from auth.dependencies import get_current_user
-from auth.role_based_access import admin_access
+from auth.role_based_access import require_admin
 
 # Importing the services
 from students.service import (
@@ -39,7 +39,7 @@ async def get_student_info(
 @router.post("/create", response_model = StudentResponse)
 async def create_student(
     student: StudentCreate,
-    access: Annotated[User, Depends(admin_access)],
+    access: Annotated[User, Depends(require_admin)],
     db: Annotated[AsyncSession, Depends(get_db)]
 ):
     return await create_new_student(
@@ -53,7 +53,7 @@ async def create_student(
 async def update_student_route(
     student_id: int,
     student_data: StudentUpdate,
-    access: Annotated[User, Depends(admin_access)],
+    access: Annotated[User, Depends(require_admin)],
     db: Annotated[AsyncSession, Depends(get_db)]
 ):
     return await update_student_service(
@@ -67,7 +67,7 @@ async def update_student_route(
 @router.delete("/delete/{student_id}", status_code = status.HTTP_204_NO_CONTENT)
 async def delete_student_route(
     student_id: int,
-    access: Annotated[User, Depends(admin_access)],
+    access: Annotated[User, Depends(require_admin)],
     db: Annotated[AsyncSession, Depends(get_db)]
 ):
     return await delete_student_service(

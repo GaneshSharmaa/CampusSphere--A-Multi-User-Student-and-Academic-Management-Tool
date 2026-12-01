@@ -28,7 +28,7 @@ from faculties.exceptions import (
 )
 
 # Importing the membership model
-from membership.models import Membership
+from institutes.users_institutes_model import Membership
 
 router = APIRouter()
 

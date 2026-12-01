@@ -11,8 +11,8 @@ from database.dependencies import get_db
 
 # Importing the database models
 from users.models import User
-from institutes.models import Institute
-from membership.models import Membership
+from institutes.institute_model import Institute
+from institutes.users_institutes_model import Membership
 
 # Importing the schemas
 from users.schemas import UserCreate, UserResponse, UserQueryParams

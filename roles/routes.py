@@ -7,7 +7,7 @@ from typing import Annotated
 # Importing the database models
 from roles.models import Role
 from users.models import User
-from membership.models import Membership
+from institutes.users_institutes_model import Membership
 
 # Importing the database dependencies
 from database.dependencies import get_db
@@ -17,7 +17,7 @@ from roles.schemas import RoleCreate, RoleResponse
 
 # Importing the authentication and authorization modules
 from auth.dependencies import get_current_user_institute_membership
-from auth.role_based_access import admin_access
+from auth.role_based_access import require_admin
 from roles.service import chk_role_exists, create_new_role
 
 router = APIRouter()
@@ -27,7 +27,7 @@ router = APIRouter()
 async def create_role(
     db: Annotated[AsyncSession, Depends(get_db)],
     role: RoleCreate,
-    access: Annotated[Membership, Depends(admin_access)],
+    access: Annotated[Membership, Depends(require_admin)],
     institute: Annotated[Membership, Depends(get_current_user_institute_membership)]
 ):
     role_exists_chk = await chk_role_exists
