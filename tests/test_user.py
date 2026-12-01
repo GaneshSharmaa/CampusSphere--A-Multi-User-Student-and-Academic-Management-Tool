@@ -1,5 +1,5 @@
 from users.models import User
-from membership.models import Membership
+from institutes.users_institutes_model import Membership
 from institutes.institute_model import Institute
 
 async def test_create_user(db_session):

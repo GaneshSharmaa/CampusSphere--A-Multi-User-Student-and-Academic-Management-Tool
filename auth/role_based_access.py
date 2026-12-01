@@ -2,7 +2,7 @@
 from typing import Annotated
 from fastapi import HTTPException, status, Depends
 from auth.dependencies import get_current_user_institute_membership
-from membership.models import Membership
+from institutes.users_institutes_model import Membership
 
 
 # Function for creating role-based access

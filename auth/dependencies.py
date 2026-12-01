@@ -2,7 +2,7 @@
 from auth.jwt import verify_access_token
 from database.dependencies import get_db
 from users.models import User
-from membership.models import Membership
+from institutes.users_institutes_model import Membership
 
 # Importing the required module
 from sqlalchemy.ext.asyncio import AsyncSession

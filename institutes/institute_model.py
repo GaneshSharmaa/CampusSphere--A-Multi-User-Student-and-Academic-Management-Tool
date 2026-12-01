@@ -1,4 +1,4 @@
-# Importing the local modules
+# Importing the Base model for creating a DB model
 from database.database import Base
 
 # Importing the required modules
@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from departments.models import Department
     from students.models import Student
     from faculties.models import Faculty
-    from membership.models import Membership
+    from institutes.users_institutes_model import Membership
     from roles.models import Role
     from programs.models import Program
     from subjects.models import Subject
