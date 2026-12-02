@@ -6,9 +6,9 @@ from sex_enum import SexEnum
 
 # Importing the required modules from libraries
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import String, DateTime, func
+from sqlalchemy import String, DateTime, Date, func
 from sqlalchemy import Enum as SQLEnum
-from datetime import datetime
+from datetime import datetime, date
 from typing import TYPE_CHECKING
 
 # TYPE_CHECKING for preventing circular imports
@@ -59,6 +59,11 @@ class User(Base):
     profile_picture_url: Mapped[str] = mapped_column(
         String(255),
         nullable = True
+    )
+
+    dob: Mapped[date] = mapped_column(
+        Date,
+        nullable = False
     )
 
     sex: Mapped[SexEnum] = mapped_column(
