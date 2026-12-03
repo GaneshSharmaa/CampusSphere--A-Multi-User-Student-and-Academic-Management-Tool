@@ -4,7 +4,6 @@ from database.database import Base
 # Importing the required modules
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import ForeignKey, String, Text, DateTime, Date, func
-from sqlalchemy import Enum as SQLEnum
 from datetime import datetime, date
 from typing import TYPE_CHECKING
 
