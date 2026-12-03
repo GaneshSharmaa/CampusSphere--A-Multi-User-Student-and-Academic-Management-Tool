@@ -64,7 +64,7 @@ class Institute(Base):
     )
 
     established_in: Mapped[int] = mapped_column(
-        Integer(6),
+        Integer,
         nullable = True
     )
 

@@ -2,7 +2,7 @@
 from database.database import Base
 
 # Importing the SexEnum
-from sex_enum import SexEnum
+from users.sex_enum import SexEnum
 
 # Importing the required modules from libraries
 from sqlalchemy.orm import Mapped, mapped_column
