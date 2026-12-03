@@ -1,90 +1,66 @@
-# importing local modules
+# Importing the Base model for creating a DB model
 from database.database import Base
 
-# importing required modules
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import ForeignKey, String, Text, Integer, DateTime, Date, func, Identity
+# Importing the required modules
+from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import ForeignKey, String, Text, DateTime, Date, func
 from sqlalchemy import Enum as SQLEnum
 from datetime import datetime, date
-from enum import Enum
 from typing import TYPE_CHECKING
 
+# TYPE_CHECKING for preventing circular imports
 if TYPE_CHECKING:
     from roles.models import Role
     from departments.models import Department
     from users.models import User
-    from institutes.models import Institute
+    from institutes.institute_model import Institute
     from salary.models import Salary
     from schedules.models import Schedule
-    from membership.models import Membership
+    from institutes.users_institutes_model import Membership
 
-class SexEnum(Enum):
-    MALE = "Male"
-    FEMALE = "Female"
-    OTHER = "Other"
 
+# Database model for 'faculties' table
 class Faculty(Base):
-    __tablename__ = "faculty"
+    __tablename__ = "faculty"   # table name
 
-    emp_id: Mapped[int] = mapped_column(
-        Identity(start = 2),
+    id: Mapped[int] = mapped_column(
         primary_key = True,
         index = True,
     )
 
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"),
-        unique = True,
-        nullable = False,
-        index = True 
-    )
-
-    first_name: Mapped[str] = mapped_column(
-        String(25),
-        nullable = False
-    )
-    
-    last_name: Mapped[str] = mapped_column(
-        String(25),
+    membership_id: Mapped[int] = mapped_column(
+        ForeignKey("users_institutes_membership.id"),
         nullable = False
     )
 
-    dob: Mapped[date] = mapped_column(
+    department_id: Mapped[int] = mapped_column(
+        ForeignKey("departments.id"),
+        nullable = False
+    )
+
+    designation: Mapped[int] = mapped_column(
+        String(50),
+        nullable = False
+    )
+
+    qualification: Mapped[str] = mapped_column(
+        String(255),
+        nullable = False
+    )
+
+    employment_type: Mapped[str] = mapped_column(
+        String(255),
+        nullable = False
+    )
+
+    joining_date: Mapped[date] = mapped_column(
         Date,
-        nullable = False
-    )
-
-    sex: Mapped[SexEnum] = mapped_column(
-        SQLEnum(SexEnum),
         nullable = False
     )
 
     address: Mapped[str] = mapped_column(
         Text,
         nullable = False
-    )
-
-    date_of_joining: Mapped[date] = mapped_column(
-        Date,
-        nullable = False
-    )
-
-    dept_id: Mapped[int] = mapped_column(
-        ForeignKey("departments.id"),
-        nullable = False,
-        index = True
-    )
-
-    role_id: Mapped[int] = mapped_column(
-        ForeignKey("roles.id"),
-        nullable = False,
-        index = True
-    )
-
-    institute_id: Mapped[int] = mapped_column(
-        ForeignKey("institutes.id"),
-        nullable = False,
-        index = True
     )
 
     created_at: Mapped[datetime] = mapped_column(
@@ -99,39 +75,3 @@ class Faculty(Base):
         onupdate = func.timezone("Asia/Kolkata", func.now()),
         nullable = False
     )
-
-    # relationship to user database model
-    user: Mapped["User"] = relationship(
-        back_populates = "faculty"
-    )
-
-    # relationship to role database model
-    role: Mapped["Role"] = relationship(
-        back_populates = "faculties"
-    )
-
-    # relationship to department database model
-    department: Mapped["Department"] = relationship(
-        back_populates = "faculties"
-    )
-
-    # relationship to institute database model
-    institute: Mapped["Institute"] = relationship(
-        back_populates = "faculties"
-    )
-
-    # relationship to salary database model
-    salaries: Mapped[list["Salary"]] = relationship(
-        back_populates="faculty"
-    )
-
-    # relationship to schedule database model
-    schedules: Mapped[list["Schedule"]] = relationship(
-        back_populates = "faculty"
-    )
-
-    # relationship to membership database model
-    membership: Mapped["Membership"] = relationship(
-        back_populates = "faculty"
-    )
-
