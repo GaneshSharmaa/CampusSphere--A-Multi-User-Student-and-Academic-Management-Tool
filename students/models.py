@@ -1,6 +1,5 @@
 # importing the local module
 from database.database import Base
-from faculties.models import SexEnum
 
 # importing the required modules
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -70,11 +69,6 @@ class Student(Base):
 
     dob: Mapped[date] = mapped_column(
         Date,
-        nullable = False
-    )
-
-    sex: Mapped[SexEnum] = mapped_column(
-        SQLEnum(SexEnum),
         nullable = False
     )
 
