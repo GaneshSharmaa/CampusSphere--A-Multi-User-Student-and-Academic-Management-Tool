@@ -15,7 +15,6 @@ from students.models import Student
 from users.models import User
 from institutes.institute_model import Institute
 from institutes.users_institutes_model import Membership
-from attendance.models import Attendance
 
 # importing the environment and os modules
 from os import getenv
