@@ -3,7 +3,8 @@ from database.database import Base
 
 # Importing the required modules
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import Integer, String, Text, DateTime, func
+from sqlalchemy import Integer, String, Text, DateTime, Uuid, func
+from uuid import UUID, uuid4
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -13,17 +14,15 @@ if TYPE_CHECKING:
     from students.models import Student
     from faculties.models import Faculty
     from institutes.users_institutes_model import Membership
-    from roles.models import Role
-    from programs.models import Program
-    from subjects.models import Subject
 
 
 # Database model for 'institutes' table
 class Institute(Base):
     __tablename__ = "institutes"  # table name
 
-    id: Mapped[int] = mapped_column(
+    id: Mapped[UUID] = mapped_column(
         primary_key = True,
+        default = uuid4,
         index = True
     )
     

@@ -3,15 +3,15 @@ from database.database import Base
 
 # Importing the required modules
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import ForeignKey, String, Integer, Boolean, DateTime, func, UniqueConstraint
+from sqlalchemy import ForeignKey, String, Integer, Boolean, DateTime, Uuid, func, UniqueConstraint
 from datetime import datetime
+from uuid import uuid4, UUID
 from typing import TYPE_CHECKING
 
 # TYPE_CHECKING for preventing circular imports
 if TYPE_CHECKING:
     from users.models import User
     from institutes.institute_model import Institute
-    from roles.models import Role
     from faculties.models import Faculty
 
 
@@ -38,7 +38,7 @@ class Membership(Base):
         index = True
     )
 
-    institute_id: Mapped[int] = mapped_column(
+    institute_id: Mapped[UUID] = mapped_column(
         ForeignKey("institutes.id"),
         nullable = False,
         index = True
