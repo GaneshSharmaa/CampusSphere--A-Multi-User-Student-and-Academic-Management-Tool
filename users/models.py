@@ -6,7 +6,7 @@ from users.sex_enum import SexEnum
 
 # Importing the required modules from libraries
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import String, DateTime, Date, func
+from sqlalchemy import String, DateTime, Date, Boolean, func
 from sqlalchemy import Enum as SQLEnum
 from datetime import datetime, date
 from typing import TYPE_CHECKING
@@ -69,6 +69,12 @@ class User(Base):
     sex: Mapped[SexEnum] = mapped_column(
         SQLEnum(SexEnum),
         nullable = False
+    )
+
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable = False,
+        default = True
     )
     
     created_at: Mapped[datetime] = mapped_column(
