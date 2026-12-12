@@ -16,10 +16,7 @@ if TYPE_CHECKING:
     from users.models import User
     from departments.models import Department
     from institutes.institute_model import Institute
-    from programs.models import Program
-    from marks.models import Mark
     from attendance.models import Attendance
-    from fees.models import Fee
 
 
 # Database model for 'students' table
