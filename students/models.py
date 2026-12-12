@@ -26,6 +26,10 @@ if TYPE_CHECKING:
 class Student(Base):
     __tablename__ = "students"   # table name
 
+    __table_args__ = (
+        UniqueConstraint("membership_id", "roll_no", name = "uq_membership_roll_no")
+    )
+
     id: Mapped[int] = mapped_column(
         primary_key = True,
         index = True
