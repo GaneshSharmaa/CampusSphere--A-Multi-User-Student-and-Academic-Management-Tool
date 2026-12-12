@@ -1,9 +1,13 @@
 # Importing the Base model for creating a DB model
 from database.database import Base
 
+# Importing the StatusEnum
+from faculties.status_enum import StatusEnum
+
 # Importing the required modules
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import ForeignKey, String, Text, DateTime, Date, func
+from sqlalchemy import Enum as SQLEnum
 from datetime import datetime, date
 from typing import TYPE_CHECKING
 
@@ -59,6 +63,11 @@ class Faculty(Base):
 
     address: Mapped[str] = mapped_column(
         Text,
+        nullable = False
+    )
+
+    status: Mapped[StatusEnum] = mapped_column(
+        SQLEnum(StatusEnum),
         nullable = False
     )
 
