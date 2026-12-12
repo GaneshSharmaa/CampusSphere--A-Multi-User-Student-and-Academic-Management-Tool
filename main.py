@@ -48,13 +48,6 @@ app.include_router(
     tags = ["Faculty Management"]
 )
 
-# Include the `roles` router
-app.include_router(
-    role_routes.router,
-    prefix = "/role",
-    tags = ["Role Management"]
-)
-
 # Include the `departments` router
 app.include_router(
     department_routes.router,
@@ -89,4 +82,3 @@ async def home():
     return {
         "message": "Hello!"
     }
-
