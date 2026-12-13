@@ -20,23 +20,29 @@ async def get_current_user(
     db: Annotated[AsyncSession, Depends(get_db)],
     token: Annotated[str, Depends(oauth2scheme)]
 ) -> User:
+    credential_exception = HTTPException(
+        status_code = status.HTTP_401_UNAUTHORIZED,
+        detail = "Could not validate credentials.",
+        headers = {"WWW-Authenticate": "Bearer"}
+    )
+    
     # Verifying the access token and getting the payload
     payload = verify_access_token(token)
 
-    # Converting the `sub` (user ID) to int
-    user_id = int(payload["sub"])
+    # Safely converting the `sub` (user ID) to int
+    try:
+        user_id = int(payload["sub"])
+    except (KeyError, ValueError, TypeError):
+        raise credential_exception
 
     # Querying the database if user exists
     user = await db.scalar(
         select(User).where(User.id == user_id)
     )
 
-    # Raising HTTP exception if not found
-    if user is None:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Cannot validate the user."
-        )
+    # Rejecting missing or deactivated users
+    if user is None or not user.is_active:
+        raise credential_exception
 
     return user
 
@@ -91,4 +97,3 @@ async def get_user_membership(
 
     return membership
 '''
-
