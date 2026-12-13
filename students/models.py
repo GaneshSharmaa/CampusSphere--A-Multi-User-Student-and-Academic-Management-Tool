@@ -16,7 +16,6 @@ if TYPE_CHECKING:
     from users.models import User
     from departments.models import Department
     from institutes.institute_model import Institute
-    from attendance.models import Attendance
 
 
 # Database model for 'students' table
@@ -64,13 +63,13 @@ class Student(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone = True),
-        server_default = func.timezone("Asia/Kolkata", func.now()),
+        server_default = func.now(),
         nullable = False
     )
 
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone = True),
-        server_default = func.timezone("Asia/Kolkata", func.now()),
-        onupdate = func.timezone("Asia/Kolkata", func.now()),
+        server_default = func.now(),
+        onupdate = func.now(),
         nullable = False
     )
