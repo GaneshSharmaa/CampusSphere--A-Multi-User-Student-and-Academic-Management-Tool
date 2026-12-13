@@ -6,7 +6,6 @@ from os import getenv
 from dotenv import load_dotenv
 from datetime import UTC, datetime, timedelta, timezone
 from uuid import uuid4
-from fastapi.security import OAuth2PasswordBearer
 
 # Load and setting up environment variables
 load_dotenv()

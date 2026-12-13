@@ -31,7 +31,7 @@ async def get_current_user(
 
     # Safely converting the `sub` (user ID) to int
     try:
-        user_id = int(payload["sub"])
+        user_id = int(payload.get("sub"))
     except (KeyError, ValueError, TypeError):
         raise credential_exception
 
