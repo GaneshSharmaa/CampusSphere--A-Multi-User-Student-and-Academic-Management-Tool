@@ -1,10 +1,10 @@
 # Importing the required modules
-from fastapi import HTTPException, status, Depends, Query, APIRouter
+from os import getenv
 from typing import Annotated
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
-from sqlalchemy.orm import selectinload
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 # Importing the database dependencies
 from database.dependencies import get_db
@@ -18,93 +18,113 @@ from institutes.users_institutes_model import Membership
 from users.schemas import UserCreate, UserResponse, UserQueryParams
 from auth.schemas import Token, InstituteSummary
 
+# Importing the service methods
+from users.service import authenticate_user, register_user, search_users
+
 # Importing authentication and authorization modules
-from auth.hashing import hash_password, verify_password
+from auth.hashing import hash_password, verify_and_update_password
 from auth.jwt import create_access_token
 from auth.dependencies import get_current_user
+from auth.refresh_tokens import REFRESH_TOKEN_EXPIRE_DAYS, create_refresh_token, revoke_refresh_token, rotate_refresh_token
 
 router = APIRouter()
 
+REFRESH_COOKIE_NAME = "refresh_token"
+COOKIE_SECURE = getenv("ENVIRONMENT", "development").lower() == "production"
+
+
+# Storing the refresh token in the browser cookie
+def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
+    response.set_cookie(
+        key = REFRESH_COOKIE_NAME,
+        value = refresh_token,
+        httponly = True,
+        secure = COOKIE_SECURE,
+        samesite = "lax",
+        path = "/user",
+        max_age = REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60
+    )
+
+
+# Clearing the refresh token in the browser cookie
+def _clear_refresh_cookie(response: Response) -> None:
+    response.delete_cookie(
+        key = REFRESH_COOKIE_NAME,
+        httponly = True,
+        secure = COOKIE_SECURE,
+        samesite = "lax",
+        path = "/user"
+    )
+
+
 # ------ REGISTER ROUTE - CREATING NEW USER ------
-@router.post("/register", response_model = UserResponse)
+@router.post("/register", response_model = UserResponse, status_code = status.HTTP_201_CREATED)
 async def create_new_user(
     user: UserCreate,
     db: Annotated[AsyncSession, Depends(get_db)]
 ):
-    # Checking if user with this email exists
-    email_chk = await db.scalar(
-        select(User).where(User.email == user.email)
-    )
+    return await register_user(db, user)
 
-    # Checking if user with this phone exists
-    phone_chk = await db.scalar(
-        select(User).where(User.phone == user.phone)
-    )
-
-    # If email already exists raise HTTP exception
-    if email_chk is not None:
-        raise HTTPException(
-            status_code = status.HTTP_409_CONFLICT,
-            detail = "User with this email already exists!"
-        )
-
-    # If phone already exists raise HTTP exception
-    if phone_chk is not None:
-        raise HTTPException(
-            status_code = status.HTTP_409_CONFLICT,
-            detail = "User with this phone already exists!"
-        )
-
-    # Setting the variable to enter in database
-    new_user = User(
-        email = user.email,
-        phone = user.phone,
-        hashed_password = hash_password(user.password)
-    )
-
-    # Adding and commiting the changes
-    db.add(new_user)
-    await db.commit()
-    await db.refresh(new_user)
-
-    return new_user
 
 # ------- LOGIN ROUTE - AUTHENTICATING USERS -------
 @router.post("/login", response_model = Token)
 async def login(
+    response: Response,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: Annotated[AsyncSession, Depends(get_db)]
 ):
-    # Checking if user with this email exists
-    user = await db.scalar(
-        select(User).where(User.email == form_data.username)
-    )
+    user = await authenticate_user(db, form_data.username, form_data.password)
 
-    # If not exists, then raise HTTP exception
-    if user is None:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid email or password."
-        )
+    access_token = create_access_token({"sub": str(user.id)})
+    refresh_token = await create_refresh_token(db, user.id)
 
-    # Verifying password
-    if not verify_password(form_data.password, user.hashed_password):
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid email or password."
-        )
-
-    # Creating access token
-    access_token = create_access_token(
-        {
-            "sub": str(user.id)
-        }
-    )
+    _set_refresh_cookie(response, refresh_token)
+    response.headers["Cache-Control"] = "no-store"
 
     return {
         "access_token": access_token,
         "token_type": "bearer"
     }
+
+
+# --------- REFRESH ROUTE - ROTATIING TOKENS ---------
+@router.post("/refresh", response_model = Token)
+async def refresh_access_token(
+    response: Response,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    refresh_token: Annotated[str | None, Cookie(alias = REFRESH_COOKIE_NAME)] = None
+):
+    if not refresh_token:
+        raise HTTPException(
+            status_code = status.HTTP_401_UNAUTHORIZED,
+            detail = "Refresh token missing.",
+            headers = {"WWW-Authenticate": "Bearer"}
+        )
+
+    user, new_refresh_token = await rotate_refresh_token(db, refresh_token)
+    new_access_token = create_refresh_token({"sub": str(user.id)})
+
+    _set_refresh_cookie(response, new_refresh_token)
+    response.headers["Cache-Control"] = "no-store"
+
+    return {
+        "access_token": new_access_token,
+        "token_type": "bearer"
+    }
+
+
+# -------- LOGOUT ROUTE - REVOKING REFRESH TOKEN --------
+@router.post("/logout", status_code = status.HTTP_204_NO_CONTENT)
+async def logout(
+    response: Response,
+    db: Annotated[AsyncSession, Depends(get_db)],
+    refresh_token: Annotated[str | None, Cookie(alias = REFRESH_COOKIE_NAME)] = None
+):
+    if refresh_token:
+        await revoke_refresh_token(db, refresh_token)
+
+    _clear_refresh_cookie(response)
+
 
 # ---------- GET USER ROUTE ----------
 @router.get("/me", response_model = UserResponse)
@@ -112,6 +132,7 @@ async def my_profile(
     current_user: Annotated[User, Depends(get_current_user)]
 ):
     return current_user
+
 
 # ------------ Getting the list of all institutes ------------
 @router.get("/me/institutes", response_model = list[InstituteSummary])
@@ -126,6 +147,17 @@ async def get_all_institutes(
     )
 
     return memberships.all()
+
+
+# -------- GET USER ROUTE (QUERY PARAMETER) --------
+@router.get("/search", response_model = list[UserResponse])
+async def get_user_info(
+    user: Annotated[UserQueryParams, Query()],
+    current_user: Annotated[User, Depends(get_current_user)],
+    db: Annotated[AsyncSession, Depends(get_db)]
+):
+    return await search_users(db, user)
+
 
 '''
 # -------- SELECT AN ACTIVE INSTITUTE (using JWT) --------
@@ -160,21 +192,3 @@ async def active_institute(
         "token_type": "bearer"
     }
 '''
-
-# -------- GET USER ROUTE (QUERY PARAMETER) --------
-@router.get("/search", response_model = list[UserResponse])
-async def get_user_info(
-    user: Annotated[UserQueryParams, Query()],
-    db: Annotated[AsyncSession, Depends(get_db)]
-):
-    statement = select(User)
-
-    if user.email:
-        statement = statement.where(User.email.ilike(f"%{user.email}%"))
-    if user.phone:
-        statement = statement.where(User.phone.ilike(f"%{user.phone}%"))
-
-    result = await db.scalars(statement)
-    users = result.all()
-    return users
-
