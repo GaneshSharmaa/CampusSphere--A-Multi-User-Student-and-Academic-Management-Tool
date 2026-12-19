@@ -13,12 +13,9 @@ from typing import TYPE_CHECKING
 
 # TYPE_CHECKING for preventing circular imports
 if TYPE_CHECKING:
-    from roles.models import Role
     from departments.models import Department
     from users.models import User
     from institutes.institute_model import Institute
-    from salary.models import Salary
-    from schedules.models import Schedule
     from institutes.users_institutes_model import Membership
 
 

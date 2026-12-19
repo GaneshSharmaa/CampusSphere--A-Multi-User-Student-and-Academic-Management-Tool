@@ -7,13 +7,12 @@ from typing import Annotated
 from database.dependencies import get_db
 
 # Importing the database models
-from users.models import User
+from institutes.users_institutes_model import Membership
 
 # Importing the schemas
 from students.schemas import StudentCreate, StudentResponse, StudentQueryParams, StudentUpdate
 
 # Importing authentication and authorization modules
-from auth.dependencies import get_current_user
 from auth.role_based_access import require_admin
 
 # Importing the services
@@ -30,22 +29,22 @@ router = APIRouter()
 @router.get("/search", response_model = list[StudentResponse])
 async def get_student_info(
     param: Annotated[StudentQueryParams, Depends()],
-    current_user: Annotated[User, Depends(get_current_user)],
+    membership: Annotated[Membership, Depends(require_admin)],
     db: Annotated[AsyncSession, Depends(get_db)]
 ):
-    return await search_student(db, param, current_user)
+    return await search_student(db, param, membership.institute_id)
 
 # ------- POST ROUTE - FOR CREATING A STUDENT -------
 @router.post("/create", response_model = StudentResponse)
 async def create_student(
     student: StudentCreate,
-    access: Annotated[User, Depends(require_admin)],
+    membership: Annotated[Membership, Depends(require_admin)],
     db: Annotated[AsyncSession, Depends(get_db)]
 ):
     return await create_new_student(
         db = db,
         student_data = student,
-        current_user = access,
+        institute_id = membership.institute_id,
     )
 
 # ---------- PATCH ROUTE - UPDATE STUDENT INFORMATION ----------
@@ -53,26 +52,26 @@ async def create_student(
 async def update_student_route(
     student_id: int,
     student_data: StudentUpdate,
-    access: Annotated[User, Depends(require_admin)],
+    membership: Annotated[Membership, Depends(require_admin)],
     db: Annotated[AsyncSession, Depends(get_db)]
 ):
     return await update_student_service(
         db = db,
         student_id = student_id,
         student_data = student_data,
-        current_user = access,
+        institute_id = membership.institute_id,
     )
 
 # -------- DELETE ROUTE - DELETE STUDENT INFORMATION --------
 @router.delete("/delete/{student_id}", status_code = status.HTTP_204_NO_CONTENT)
 async def delete_student_route(
     student_id: int,
-    access: Annotated[User, Depends(require_admin)],
+    membership: Annotated[Membership, Depends(require_admin)],
     db: Annotated[AsyncSession, Depends(get_db)]
 ):
     return await delete_student_service(
         db = db,
         student_id = student_id,
-        current_user = access,
+        institute_id = membership.institute_id,
     )
 

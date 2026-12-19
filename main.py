@@ -39,33 +39,33 @@ app.include_router(
     tags = ["User Management"]
 )
 
-# Include the `faculty` router
-app.include_router(
-    faculty_routes.router,
-    prefix = "/faculty",
-    tags = ["Faculty Management"]
-)
+# # Include the `faculty` router
+# app.include_router(
+#     faculty_routes.router,
+#     prefix = "/faculty",
+#     tags = ["Faculty Management"]
+# )
 
-# Include the `departments` router
-app.include_router(
-    department_routes.router,
-    prefix = "/department",
-    tags = ["Department Management"]
-)
+# # Include the `departments` router
+# app.include_router(
+#     department_routes.router,
+#     prefix = "/department",
+#     tags = ["Department Management"]
+# )
 
-# Include the `students` router
-app.include_router(
-    student_routes.router,
-    prefix = "/student",
-    tags = ["Student Management"]
-)
+# # Include the `students` router
+# app.include_router(
+#     student_routes.router,
+#     prefix = "/student",
+#     tags = ["Student Management"]
+# )
 
-# Include the `institute` router
-app.include_router(
-    institute_routes.router,
-    prefix = "/institute",
-    tags = ["Institute Management"]
-)
+# # Include the `institute` router
+# app.include_router(
+#     institute_routes.router,
+#     prefix = "/institute",
+#     tags = ["Institute Management"]
+# )
 
 # -------- HOME ROUTE --------
 @app.get("/", include_in_schema = False)

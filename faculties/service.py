@@ -14,7 +14,6 @@ from faculties.schemas import (
     FacultyUpdate,
 )
 from institutes.users_institutes_model import Membership
-from roles.models import Role
 from users.models import User
 
 
@@ -58,8 +57,6 @@ async def search_faculties(
         query = query.join(Faculty.department).where(
             Department.dept_code.ilike(f"%{params.dept_code}%")
         )
-    if params.role_id is not None:
-        query = query.where(Faculty.role_id == params.role_id)
 
     result = await db.scalars(query)
     return list(result.all())
@@ -91,15 +88,6 @@ async def add_faculty(
     )
     if department is None:
         raise FacultyReferenceNotFoundError("Department not found in this institute.")
-
-    role = await db.scalar(
-        select(Role).where(
-            Role.id == faculty.role_id,
-            Role.institute_id == institute_id,
-        )
-    )
-    if role is None:
-        raise FacultyReferenceNotFoundError("Role not found in this institute.")
 
     new_faculty = Faculty(
         **faculty.model_dump(),
@@ -139,16 +127,6 @@ async def update_faculty(
         )
         if department is None:
             raise FacultyReferenceNotFoundError("Department not found in this institute.")
-
-    if "role_id" in update_data:
-        role = await db.scalar(
-            select(Role).where(
-                Role.id == update_data["role_id"],
-                Role.institute_id == institute_id,
-            )
-        )
-        if role is None:
-            raise FacultyReferenceNotFoundError("Role not found in this institute.")
 
     if "user_id" in update_data:
         membership = await db.scalar(
@@ -195,4 +173,3 @@ async def delete_faculty(
 
     await db.delete(faculty)
     await db.commit()
-

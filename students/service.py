@@ -4,11 +4,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # Importing the database models
-from users.models import User
 from students.models import Student
 from institutes.users_institutes_model import Membership
 from departments.models import Department
-from programs.models import Program
 
 # Importing the schemas
 from students.schemas import StudentCreate, StudentQueryParams, StudentResponse, StudentUpdate
@@ -20,20 +18,6 @@ async def search_student(
     param: StudentQueryParams,
     institute_id: int
 ) -> list[Student]:
-    # Check if current logged in user is in student table
-    student_chk = await db.scalar(
-        select(Student).where(
-            Student.user_id == User.id
-        )
-    )
-
-    # If yes, raise HTTP exception
-    if student_chk is not None:
-        raise HTTPException(
-            status_code = status.HTTP_403_FORBIDDEN,
-            detail = "Not authorized."
-        )
-
     # Query
     query = select(Student).where(Student.institute_id == institute_id)
 
@@ -66,14 +50,7 @@ async def search_student(
         query = query.join(Student.department).where(
             Department.dept_code.ilike(f"%{param.dept_code}%")
         )
-    if param.start_batch_year is not None:
-        query = query.where(
-            Student.start_batch_year == param.start_batch_year
-        )
-    if param.end_batch_year is not None:
-        query = query.where(
-            Student.end_batch_year == param.end_batch_year
-        )
+
 
     result = await db.scalars(query)
     students = result.all()
@@ -122,20 +99,8 @@ async def create_new_student(
             detail = "Department not found in the current institute.",
         )
 
-    program = await db.scalar(select(Program).where(
-        Program.id == student_data.program_id,
-        Program.institute_id == institute_id,
-        Program.department_id == department.id,
-    ))
-    
-    if program is None:
-        raise HTTPException(
-            status_code = status.HTTP_404_NOT_FOUND,
-            detail = "Program not found in the current department and institute.",
-        )
-
     student = Student(
-        **student_data.model_dump(exclude={"dept_code"}),
+        **student_data.model_dump(exclude={"dept_code", "program_id"}),
         dept_id = department.id,
         institute_id = institute_id,
     )

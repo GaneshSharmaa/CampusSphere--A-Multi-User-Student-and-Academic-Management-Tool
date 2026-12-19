@@ -9,13 +9,7 @@ from alembic import context
 
 # import the database models and Base
 from database.database import Base
-from departments.models import Department
-from faculties.models import Faculty
-from students.models import Student
-from users.models import User
-from institutes.institute_model import Institute
-from institutes.users_institutes_model import Membership
-from auth.refresh_token_model import RefreshToken
+import models  # imports all models via models/__init__.py
 
 # importing the environment and os modules
 from os import getenv

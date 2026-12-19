@@ -3,12 +3,11 @@ from pydantic import BaseModel, Field, PastDate, ConfigDict
 from datetime import date, datetime
 
 # Importing the Sex Enum
-from faculties.models import SexEnum
+from users.models import SexEnum
 
 # Schema for creating a student
 class StudentCreate(BaseModel):
     user_id: int
-    program_id: int
     first_name: str
     last_name: str
     dob: PastDate
