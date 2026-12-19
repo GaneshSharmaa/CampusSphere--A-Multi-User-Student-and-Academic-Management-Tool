@@ -102,7 +102,7 @@ async def refresh_access_token(
         )
 
     user, new_refresh_token = await rotate_refresh_token(db, refresh_token)
-    new_access_token = create_refresh_token({"sub": str(user.id)})
+    new_access_token = create_access_token({"sub": str(user.id)})
 
     _set_refresh_cookie(response, new_refresh_token)
     response.headers["Cache-Control"] = "no-store"
