@@ -73,3 +73,9 @@ async def home():
     return {
         "message": "Hello!"
     }
+
+@app.get("/health", include_in_schema = False)
+async def get_health():
+    return {
+        "message": "Healthy"
+    }
